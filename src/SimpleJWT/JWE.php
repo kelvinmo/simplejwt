@@ -101,13 +101,14 @@ class JWE extends Token {
                 $parts = explode('.', $token, 5);
                 if (count($parts) != 5) throw new InvalidTokenException('Cannot decode compact serialisation', InvalidTokenException::TOKEN_PARSE_ERROR);
                 list($protected, $encrypted_key, $iv, $ciphertext, $tag) = $parts;
+                $unprotected_headers = [];
                 break;
             case self::JSON_FORMAT:
                 try {
                     $obj = json_decode($token, true, 512, JSON_THROW_ON_ERROR);
                     
                     $protected = $obj['protected'];
-                    $unprotected = (isset($obj['unprotected'])) ? $obj['unprotected'] : [];
+                    $unprotected_headers = (isset($obj['unprotected'])) ? $obj['unprotected'] : [];
                     $iv = $obj['iv'];
                     $ciphertext = $obj['ciphertext'];
                     $tag = $obj['tag'];
@@ -117,7 +118,7 @@ class JWE extends Token {
                             if (isset($recipient['header']['kid'])) {
                                 $target_kid = $recipient['header']['kid'];
                                 if ($keys->getById($target_kid) != null) {
-                                    if (isset($recipient['header'])) $unprotected = array_merge($unprotected, $recipient['header']);
+                                    if (isset($recipient['header'])) $unprotected_headers = self::mergeHeaders($unprotected_headers, $recipient['header'], []);
                                     $encrypted_key = $recipient['encrypted_key'];
                                     break;
                                 }
@@ -125,7 +126,7 @@ class JWE extends Token {
                         }
                         if (!isset($encrypted_key)) throw new InvalidTokenException('Cannot find recipient with decryptable key', InvalidTokenException::DECRYPTION_ERROR);
                     } else {
-                        if (isset($obj['header'])) $unprotected = array_merge($unprotected, $obj['header']);
+                        if (isset($obj['header'])) $unprotected_headers = self::mergeHeaders($unprotected_headers, $obj['header'], []);
                         $encrypted_key = (isset($obj['encrypted_key'])) ? $obj['encrypted_key'] : '';
                     }
                 } catch (JsonException $e) {
@@ -137,8 +138,9 @@ class JWE extends Token {
         }
 
         try {
-            $headers = json_decode(Util::base64url_decode($protected), true, 512, JSON_THROW_ON_ERROR);
-            if (isset($unprotected)) $headers = array_merge($headers, $unprotected);
+            $protected_headers = json_decode(Util::base64url_decode($protected), true, 512, JSON_THROW_ON_ERROR);
+
+            $headers = self::mergeHeaders($protected_headers, $unprotected_headers, ['crit', 'zip', 'cty']);
         } catch (JsonException $e) {
             throw new InvalidTokenException('Cannot decode header', InvalidTokenException::TOKEN_PARSE_ERROR, $e);
         }

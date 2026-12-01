@@ -254,7 +254,8 @@ class JWT extends Token {
      * @param string $token the serialised JWT
      * @return array<string, mixed> an array containing `claims` (deserialised claims) and
      * `signatures`, an array of arrays each containing `headers` (the
-     * deserialised header), `signing_input` (i.e. the first two
+     * deserialised header), `protected` (the subset of headers that are signed),
+     * `signing_input` (i.e. the first two
      * parts of the serialised JWT) and `signature` (the signature)
      * @throws InvalidTokenException if the token is invalid for any reason
      */
@@ -336,10 +337,12 @@ class JWT extends Token {
         try {
             $result['signatures'] = [];
             foreach ($signatures as $signature) {
-                $headers = json_decode(Util::base64url_decode($signature['protected']), true, 512, JSON_THROW_ON_ERROR);
+                $protected_headers = json_decode(Util::base64url_decode($signature['protected']), true, 512, JSON_THROW_ON_ERROR);
+                $unprotected_headers = $signature['unprotected'];
 
                 $result['signatures'][] = [
-                    'headers' => array_merge($headers, $signature['unprotected']),
+                    'headers' => self::mergeHeaders($protected_headers, $unprotected_headers, ['crit']),
+                    'protected' => $protected_headers,
                     'signing_input' => $signature['protected'] . '.' . $payload,
                     'signature' => $signature['signature']
                 ];

@@ -402,5 +402,22 @@ class JWTTest extends TestCase {
 
         $result = JWT::deserialise($invalid_token);
     }
+
+    function testHeaderNotObject() {
+        $this->expectException('SimpleJWT\InvalidTokenException');
+        $this->expectExceptionCode(InvalidTokenException::TOKEN_PARSE_ERROR);
+
+        // The "header" member is not a JSON object
+        $invalid_token = '{
+      "payload":
+       "eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFtcGxlLmNvbS9pc19yb290Ijp0cnVlfQ",
+      "protected":"eyJhbGciOiJFUzI1NiJ9",
+      "header": "x",
+      "signature":
+       "DtEhU3ljbEg8L38VWAfUAqOyKAM6-Xx-F4GawxaepmXFCgfTjDxw5djxLa8ISlSApmWQxfKTUJqPP3-Kg6NU1Q"
+     }';
+
+        $result = JWT::deserialise($invalid_token);
+    }
 }
 ?>

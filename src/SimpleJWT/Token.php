@@ -87,22 +87,21 @@ abstract class Token {
      * 
      * Validity checks include:
      * 
-     * 1. Both $protected_headers and $unprotected_headers are arrays
-     *    (empty arrays are fine)
+     * 1. Both $protected_headers and $unprotected_headers are JSON objects
+     *    (i.e. PHP arrays - empty arrays are fine)
      * 2. No header name appears in both $protected_headers and $unprotected_headers
      * 3. No header specified in $required_protected appears in $unprotected_headers
      * 
-     * @param array<string, mixed> $protected_headers the protected headers
-     * @param array<string, mixed> $unprotected_headers the unprotected headers
+     * @param mixed $protected_headers the protected headers
+     * @param mixed $unprotected_headers the unprotected headers
      * @param array<string> $require_protected the header names that must not appear in
      * $unprotected_headers
      * @return array<string, mixed> the merged headers
      * @throws InvalidTokenException
      */
-    protected static function mergeHeaders(array $protected_headers, array $unprotected_headers = [], array $require_protected = ['crit']): array {
-        // @phpstan-ignore-next-line
+    protected static function mergeHeaders($protected_headers, $unprotected_headers = [], array $require_protected = ['crit']): array {
         if (!is_array($protected_headers) || !is_array($unprotected_headers))
-            throw new InvalidTokenException('Headers must be JSON arrays', InvalidTokenException::TOKEN_PARSE_ERROR);
+            throw new InvalidTokenException('Headers must be JSON objects', InvalidTokenException::TOKEN_PARSE_ERROR);
         // $protected_headers and $unprotected_headers cannot share the same keys
         if (array_intersect_key($protected_headers, $unprotected_headers))
             throw new InvalidTokenException('Headers cannot share the same names', InvalidTokenException::TOKEN_PARSE_ERROR);

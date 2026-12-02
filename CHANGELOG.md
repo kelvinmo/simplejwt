@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.1.5]
 
 - Fixed: Add checks for overlapping names in protected, unprotected
   and recipient-specific headers
@@ -272,7 +272,7 @@ All notable changes to this project will be documented in this file.
 
 - Initial release
 
-[Unreleased]: https://github.com/kelvinmo/simplejwt/compare/v1.1.4...HEAD
+[1.1.5]: https://github.com/kelvinmo/simplejwt/compare/v1.1.4...v1.1.5
 [1.1.4]: https://github.com/kelvinmo/simplejwt/compare/v1.1.3...v1.1.4
 [1.1.3]: https://github.com/kelvinmo/simplejwt/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/kelvinmo/simplejwt/compare/v1.1.1...v1.1.2

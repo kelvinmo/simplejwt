@@ -2,6 +2,7 @@
     "repoOwner": "kelvinmo",
     "repoName": "simplejwt",
     "targetBranchChoices": [ "1.0", "1.1" ],
+    "multipleCommits": true,
     "targetPRLabels": [ "backport" ],
     "branchLabelMapping": {
         "^backport-to-(.+)$": "$1"
